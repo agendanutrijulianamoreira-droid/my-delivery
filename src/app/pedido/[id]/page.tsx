@@ -48,12 +48,18 @@ export default function PedidoPage() {
 
   const currentStepIndex = STEPS.indexOf(order.status);
   const cancelled = order.status === "cancelado";
+  const waitingRestaurantConfirmation =
+    order.status === "aguardando_pagamento" &&
+    (order.paymentStatus === "aprovado" || order.paymentMethod === "dinheiro");
+  const statusLabel = waitingRestaurantConfirmation
+    ? "Pagamento confirmado, aguardando o restaurante"
+    : ORDER_STATUS_LABELS[order.status];
 
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-900">Pedido {order.code}</h1>
-        <Badge tone={cancelled ? "danger" : "info"}>{ORDER_STATUS_LABELS[order.status]}</Badge>
+        <Badge tone={cancelled ? "danger" : "info"}>{statusLabel}</Badge>
       </div>
 
       {!cancelled && (

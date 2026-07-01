@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Banknote, CreditCard, QrCode } from "lucide-react";
@@ -29,6 +29,7 @@ export default function CheckoutPage() {
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const orderConfirmedRef = useRef(false);
 
   useEffect(() => setHydrated(true), []);
 
@@ -39,7 +40,7 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || orderConfirmedRef.current) return;
     if (!customer) router.replace("/");
     else if (lines.length === 0) router.replace("/carrinho");
   }, [hydrated, customer, lines.length, router]);
@@ -67,6 +68,7 @@ export default function CheckoutPage() {
         return;
       }
       sessionStorage.setItem(`charge-${data.order.id}`, JSON.stringify(data.charge));
+      orderConfirmedRef.current = true;
       clearCart();
       if (method === "dinheiro") {
         router.push(`/pedido/${data.order.id}`);
