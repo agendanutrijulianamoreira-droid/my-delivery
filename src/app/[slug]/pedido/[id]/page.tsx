@@ -19,7 +19,7 @@ import type { Order, OrderStatus } from "@/lib/types";
 const STEPS: OrderStatus[] = ["recebido", "preparando", "saiu_para_entrega", "entregue"];
 
 export default function PedidoPage() {
-  const { id } = useParams<{ id: string }>();
+  const { slug, id } = useParams<{ slug: string; id: string }>();
   const [order, setOrder] = useState<Order | null>(null);
 
   useEffect(() => {
@@ -48,12 +48,18 @@ export default function PedidoPage() {
 
   const currentStepIndex = STEPS.indexOf(order.status);
   const cancelled = order.status === "cancelado";
+  const waitingRestaurantConfirmation =
+    order.status === "aguardando_pagamento" &&
+    (order.paymentStatus === "aprovado" || order.paymentMethod === "dinheiro");
+  const statusLabel = waitingRestaurantConfirmation
+    ? "Pagamento confirmado, aguardando o restaurante"
+    : ORDER_STATUS_LABELS[order.status];
 
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-900">Pedido {order.code}</h1>
-        <Badge tone={cancelled ? "danger" : "info"}>{ORDER_STATUS_LABELS[order.status]}</Badge>
+        <Badge tone={cancelled ? "danger" : "info"}>{statusLabel}</Badge>
       </div>
 
       {!cancelled && (
@@ -136,7 +142,7 @@ export default function PedidoPage() {
         ))}
       </div>
 
-      <Link href="/" className="mt-8 block text-center text-rose-600 hover:underline">
+      <Link href={`/${slug}`} className="mt-8 block text-center text-rose-600 hover:underline">
         Voltar para o cardápio
       </Link>
     </main>

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { createOrder, getCustomer, getStore, listOrders, listProducts } from "@/lib/data/repo";
+import { createOrder, getCustomer, getStoreBySlug, listOrders, listProducts } from "@/lib/data/repo";
 import { activeGateway } from "@/lib/integrations/payment";
 import type { OrderItem, PaymentMethod } from "@/lib/types";
 
@@ -9,18 +9,22 @@ export async function GET(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
   const activeOnly = req.nextUrl.searchParams.get("activeOnly") === "true";
-  return NextResponse.json({ orders: listOrders({ activeOnly }) });
+  return NextResponse.json({ orders: listOrders(session.storeId, { activeOnly }) });
 }
 
 export async function POST(req: NextRequest) {
-  const store = getStore();
+  const body = await req.json().catch(() => ({}));
+  const slug = typeof body?.slug === "string" ? body.slug.trim() : "";
+  const store = slug ? getStoreBySlug(slug) : undefined;
+  if (!store) {
+    return NextResponse.json({ error: "Loja não encontrada." }, { status: 404 });
+  }
   if (!store.isOpen) {
     return NextResponse.json({ error: "A loja está fechada no momento." }, { status: 409 });
   }
 
-  const body = await req.json().catch(() => ({}));
   const customerId = typeof body?.customerId === "string" ? body.customerId : "";
-  const customer = customerId ? getCustomer(customerId) : undefined;
+  const customer = customerId ? getCustomer(store.id, customerId) : undefined;
   if (!customer) {
     return NextResponse.json({ error: "Cliente inválido. Refaça o cadastro." }, { status: 400 });
   }
@@ -34,7 +38,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "O carrinho está vazio." }, { status: 400 });
   }
 
-  const products = listProducts({ onlyActive: true });
+  const products = listProducts(store.id, { onlyActive: true });
   const items: OrderItem[] = [];
   for (const line of cartLines) {
     const product = products.find((p) => p.id === line.productId);
@@ -65,7 +69,7 @@ export async function POST(req: NextRequest) {
     ? body.paymentMethod
     : "pix";
 
-  const order = createOrder({
+  const order = createOrder(store.id, {
     customer,
     items,
     deliveryFee: store.deliveryFee,

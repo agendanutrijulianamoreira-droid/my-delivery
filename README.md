@@ -1,9 +1,10 @@
 # Delivery do Restaurante
 
-Sistema completo de delivery para restaurantes: vitrine do cliente com cadastro
-simples, carrinho, pagamento e acompanhamento de pedido ao vivo, além de um
-painel administrativo para o dono da loja gerenciar produtos, pedidos,
-entregas e relatórios financeiros.
+Plataforma multi-loja de delivery: qualquer restaurante pode se cadastrar e
+ganhar sua própria vitrine (cadastro simples, carrinho, pagamento e
+acompanhamento de pedido ao vivo) e painel administrativo (produtos, pedidos,
+entregas e relatórios financeiros) — tudo isolado por loja na mesma
+instalação.
 
 ## Como rodar localmente
 
@@ -14,12 +15,34 @@ npm run dev
 
 Acesse:
 
-- Loja do cliente: http://localhost:3000
+- Página inicial da plataforma: http://localhost:3000 (cadastrar loja nova / entrar)
+- Lojas de demonstração (dados de exemplo já cadastrados):
+  - http://localhost:3000/sabor-da-casa
+  - http://localhost:3000/pizzaria-bella
 - Painel do restaurante: http://localhost:3000/admin/login
-  - Login de demonstração: `dono@restaurante.com` / `trocar123`
+  - `dono@restaurante.com` / `trocar123` (Sabor da Casa)
+  - `dono@pizzaria.com` / `trocar123` (Pizzaria Bella)
+- Cadastrar uma nova loja: http://localhost:3000/cadastrar-loja
 
 Os dados ficam salvos em `data/db.json` (criado automaticamente na primeira
 execução). Para reiniciar com os dados de demonstração, apague esse arquivo.
+
+## Multi-tenant (várias lojas na mesma instalação)
+
+Cada loja tem um `slug` único (endereço da vitrine, ex: `/sabor-da-casa`) e
+todo o resto — produtos, clientes, pedidos, login do admin — é isolado por
+`storeId`. Isso é reforçado em duas camadas:
+
+1. Toda função de acesso a dados em `src/lib/data/repo.ts` recebe o
+   `storeId` e filtra por ele (ex: `listProducts(storeId, ...)`).
+2. Toda rota de admin em `src/app/api/**` obtém o `storeId` da sessão do
+   admin logado (`requireAdmin()`), nunca do que o cliente envia — então um
+   admin de uma loja não consegue ler nem alterar dados de outra loja, nem
+   manipulando a requisição manualmente.
+
+Uma nova loja é criada via `POST /api/stores` (usado pela página
+`/cadastrar-loja`), que cria a loja e o primeiro admin no mesmo passo e já
+inicia a sessão.
 
 ## O que já funciona
 

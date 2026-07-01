@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { getStore, updateStore } from "@/lib/data/repo";
+import { getStoreById, updateStore } from "@/lib/data/repo";
 
+// Escopo do admin logado. Para dados públicos da vitrine, use
+// GET /api/stores/[slug].
 export async function GET() {
-  return NextResponse.json({ store: getStore() });
+  const session = await requireAdmin();
+  if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  return NextResponse.json({ store: getStoreById(session.storeId) });
 }
 
 export async function PATCH(req: NextRequest) {
@@ -31,6 +35,6 @@ export async function PATCH(req: NextRequest) {
     if (key in body) patch[key] = body[key];
   }
 
-  const store = updateStore(patch);
+  const store = updateStore(session.storeId, patch);
   return NextResponse.json({ store });
 }

@@ -34,7 +34,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     patch.stock = body.stock === null || body.stock === "" ? null : Number(body.stock);
   }
 
-  const product = updateProduct(id, patch);
+  const product = updateProduct(session.storeId, id, patch);
   if (!product) return NextResponse.json({ error: "Produto não encontrado." }, { status: 404 });
   return NextResponse.json({ product });
 }
@@ -44,7 +44,7 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
   if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
   const { id } = await params;
-  const ok = deleteProduct(id);
+  const ok = deleteProduct(session.storeId, id);
   if (!ok) return NextResponse.json({ error: "Produto não encontrado." }, { status: 404 });
   return NextResponse.json({ ok: true });
 }

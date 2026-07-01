@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createCustomer } from "@/lib/data/repo";
+import { createCustomer, getStoreBySlug } from "@/lib/data/repo";
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
+  const slug = typeof body?.slug === "string" ? body.slug.trim() : "";
+  const store = slug ? getStoreBySlug(slug) : undefined;
+  if (!store) {
+    return NextResponse.json({ error: "Loja não encontrada." }, { status: 404 });
+  }
+
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
   const address = body?.address ?? {};
@@ -19,7 +25,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const customer = createCustomer({
+  const customer = createCustomer(store.id, {
     name,
     phone,
     address: {

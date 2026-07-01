@@ -11,12 +11,12 @@ import {
   PAYMENT_METHOD_LABELS,
 } from "@/lib/format";
 import { formatAddress } from "@/lib/integrations/maps";
-import type { Order, StoreConfig } from "@/lib/types";
+import type { Order, Store } from "@/lib/types";
 
 export default function ImprimirVoucherPage() {
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<Order | null>(null);
-  const [store, setStore] = useState<StoreConfig | null>(null);
+  const [store, setStore] = useState<Store | null>(null);
 
   useEffect(() => {
     Promise.all([

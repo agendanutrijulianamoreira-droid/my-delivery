@@ -20,7 +20,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Tipo de entrega inválido." }, { status: 400 });
   }
 
-  const order = setOrderDeliveryType(id, deliveryType);
+  const order = setOrderDeliveryType(session.storeId, id, deliveryType);
   if (!order) return NextResponse.json({ error: "Pedido não encontrado." }, { status: 404 });
   return NextResponse.json({ order });
 }
