@@ -19,7 +19,7 @@ import type { Order, OrderStatus } from "@/lib/types";
 const STEPS: OrderStatus[] = ["recebido", "preparando", "saiu_para_entrega", "entregue"];
 
 export default function PedidoPage() {
-  const { id } = useParams<{ id: string }>();
+  const { slug, id } = useParams<{ slug: string; id: string }>();
   const [order, setOrder] = useState<Order | null>(null);
 
   useEffect(() => {
@@ -142,7 +142,7 @@ export default function PedidoPage() {
         ))}
       </div>
 
-      <Link href="/" className="mt-8 block text-center text-rose-600 hover:underline">
+      <Link href={`/${slug}`} className="mt-8 block text-center text-rose-600 hover:underline">
         Voltar para o cardápio
       </Link>
     </main>

@@ -7,10 +7,10 @@ import { Power } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { formatBRL } from "@/lib/format";
-import type { Order, StoreConfig } from "@/lib/types";
+import type { Order, Store } from "@/lib/types";
 
 export default function AdminDashboardPage() {
-  const [store, setStore] = useState<StoreConfig | null>(null);
+  const [store, setStore] = useState<Store | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -65,6 +65,9 @@ export default function AdminDashboardPage() {
           <p className="text-slate-500">
             {store.isOpen ? "Sua loja está aberta e recebendo pedidos." : "Sua loja está fechada."}
           </p>
+          <Link href={`/${store.slug}`} target="_blank" className="text-sm text-rose-600 hover:underline">
+            Ver minha loja: /{store.slug}
+          </Link>
         </div>
         <Button
           size="lg"

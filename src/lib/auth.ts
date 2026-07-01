@@ -7,6 +7,7 @@ const SECRET = process.env.AUTH_SECRET || "dev-secret-troque-em-producao";
 
 export interface AdminSession {
   adminId: string;
+  storeId: string;
   email: string;
   name: string;
 }
@@ -42,9 +43,12 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   }
 }
 
+// Revalida contra o banco a cada chamada (não confia apenas no JWT) para
+// que o storeId sempre reflita o estado atual do cadastro do admin.
 export async function requireAdmin(): Promise<AdminSession | null> {
   const session = await getAdminSession();
   if (!session) return null;
-  const exists = readDb().admins.some((a) => a.id === session.adminId);
-  return exists ? session : null;
+  const admin = readDb().admins.find((a) => a.id === session.adminId);
+  if (!admin) return null;
+  return { adminId: admin.id, storeId: admin.storeId, email: admin.email, name: admin.name };
 }

@@ -1,6 +1,6 @@
-// Tipos centrais do sistema. Mantidos simples de propósito: um único
-// restaurante por instância (multi-loja pode ser adicionado depois trocando
-// o storage por um banco real e adicionando storeId nas entidades).
+// Tipos centrais do sistema. Multi-tenant: várias lojas (restaurantes)
+// convivem na mesma base de dados, cada uma identificada por `storeId`.
+// Produtos, clientes, pedidos e admins sempre pertencem a uma loja.
 
 export type PaymentMethod = "pix" | "cartao" | "dinheiro";
 
@@ -16,8 +16,9 @@ export type OrderStatus =
 
 export type DeliveryType = "proprio" | "uber" | "ifood" | "retirada";
 
-export interface StoreConfig {
+export interface Store {
   id: string;
+  slug: string;
   name: string;
   description: string;
   logoUrl: string;
@@ -32,11 +33,13 @@ export interface StoreConfig {
   pixKey: string;
   paymentGatewayProvider: "simulado" | "mercadopago" | "pagseguro" | "stripe";
   primaryColor: string;
+  createdAt: string;
   updatedAt: string;
 }
 
 export interface Product {
   id: string;
+  storeId: string;
   name: string;
   description: string;
   price: number;
@@ -63,6 +66,7 @@ export interface CustomerAddress {
 
 export interface Customer {
   id: string;
+  storeId: string;
   name: string;
   phone: string;
   address: CustomerAddress;
@@ -86,6 +90,7 @@ export interface OrderTimelineEntry {
 
 export interface Order {
   id: string;
+  storeId: string;
   code: string;
   customerId: string;
   customer: Customer;
@@ -106,13 +111,14 @@ export interface Order {
 
 export interface AdminUser {
   id: string;
+  storeId: string;
   email: string;
   passwordHash: string;
   name: string;
 }
 
 export interface Database {
-  store: StoreConfig;
+  stores: Store[];
   products: Product[];
   customers: Customer[];
   orders: Order[];

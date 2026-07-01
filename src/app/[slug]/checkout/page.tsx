@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Banknote, CreditCard, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/Input";
 import { formatBRL } from "@/lib/format";
 import { useCart } from "@/lib/hooks/useCart";
 import { useCustomerSession } from "@/lib/hooks/useCustomerSession";
-import type { PaymentMethod, StoreConfig } from "@/lib/types";
+import type { PaymentMethod, Store } from "@/lib/types";
 
 const METHODS: { id: PaymentMethod; label: string; icon: typeof QrCode; hint: string }[] = [
   { id: "pix", label: "Pix", icon: QrCode, hint: "Aprovação em poucos segundos" },
@@ -19,12 +19,13 @@ const METHODS: { id: PaymentMethod; label: string; icon: typeof QrCode; hint: st
 ];
 
 export default function CheckoutPage() {
+  const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const lines = useCart((s) => s.lines);
   const subtotal = useCart((s) => s.subtotal());
   const clearCart = useCart((s) => s.clear);
   const customer = useCustomerSession((s) => s.customer);
-  const [store, setStore] = useState<StoreConfig | null>(null);
+  const [store, setStore] = useState<Store | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("pix");
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
@@ -34,16 +35,16 @@ export default function CheckoutPage() {
   useEffect(() => setHydrated(true), []);
 
   useEffect(() => {
-    fetch("/api/store")
+    fetch(`/api/stores/${slug}`)
       .then((r) => r.json())
       .then((d) => setStore(d.store));
-  }, []);
+  }, [slug]);
 
   useEffect(() => {
     if (!hydrated || orderConfirmedRef.current) return;
-    if (!customer) router.replace("/");
-    else if (lines.length === 0) router.replace("/carrinho");
-  }, [hydrated, customer, lines.length, router]);
+    if (!customer) router.replace(`/${slug}`);
+    else if (lines.length === 0) router.replace(`/${slug}/carrinho`);
+  }, [hydrated, customer, lines.length, router, slug]);
 
   const deliveryFee = store?.deliveryFee ?? 0;
   const total = useMemo(() => subtotal + deliveryFee, [subtotal, deliveryFee]);
@@ -56,6 +57,7 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          slug,
           customerId: customer.id,
           items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
           paymentMethod: method,
@@ -71,9 +73,9 @@ export default function CheckoutPage() {
       orderConfirmedRef.current = true;
       clearCart();
       if (method === "dinheiro") {
-        router.push(`/pedido/${data.order.id}`);
+        router.push(`/${slug}/pedido/${data.order.id}`);
       } else {
-        router.push(`/pedido/${data.order.id}/pagamento`);
+        router.push(`/${slug}/pedido/${data.order.id}/pagamento`);
       }
     } catch {
       toast.error("Falha de conexão. Tente novamente.");

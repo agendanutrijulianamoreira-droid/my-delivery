@@ -2,9 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { createProduct, listProducts } from "@/lib/data/repo";
 
+// Escopo do admin logado (gestão de produtos). Para a vitrine pública, use
+// GET /api/stores/[slug]/products.
 export async function GET(req: NextRequest) {
-  const onlyActive = req.nextUrl.searchParams.get("onlyActive") !== "false";
-  return NextResponse.json({ products: listProducts({ onlyActive }) });
+  const session = await requireAdmin();
+  if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+
+  const onlyActive = req.nextUrl.searchParams.get("onlyActive") === "true";
+  return NextResponse.json({ products: listProducts(session.storeId, { onlyActive }) });
 }
 
 export async function POST(req: NextRequest) {
@@ -19,7 +24,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Nome e preço válido são obrigatórios." }, { status: 400 });
   }
 
-  const product = createProduct({
+  const product = createProduct(session.storeId, {
     name,
     description: typeof body?.description === "string" ? body.description : "",
     price,

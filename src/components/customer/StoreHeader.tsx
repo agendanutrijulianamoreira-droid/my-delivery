@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/Badge";
-import type { StoreConfig } from "@/lib/types";
+import type { Store } from "@/lib/types";
 
-export function StoreHeader({ store }: { store: StoreConfig }) {
+export function StoreHeader({ store }: { store: Store }) {
   return (
     <div className="bg-gradient-to-br from-rose-600 to-rose-500 text-white">
       <div className="mx-auto max-w-4xl px-4 py-8">

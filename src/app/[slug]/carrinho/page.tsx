@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -11,6 +11,7 @@ import { useCart } from "@/lib/hooks/useCart";
 import { useCustomerSession } from "@/lib/hooks/useCustomerSession";
 
 export default function CarrinhoPage() {
+  const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const lines = useCart((s) => s.lines);
   const incrementLine = useCart((s) => s.incrementLine);
@@ -31,7 +32,7 @@ export default function CarrinhoPage() {
       {lines.length === 0 ? (
         <Card className="p-8 text-center">
           <p className="mb-4 text-lg text-slate-500">Sua sacola está vazia.</p>
-          <Link href="/">
+          <Link href={`/${slug}`}>
             <Button>Ver cardápio</Button>
           </Link>
         </Card>
@@ -81,14 +82,14 @@ export default function CarrinhoPage() {
           </Card>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link href="/" className="sm:flex-1">
+            <Link href={`/${slug}`} className="sm:flex-1">
               <Button variant="secondary" className="w-full">
                 Adicionar mais itens
               </Button>
             </Link>
             <Button
               className="sm:flex-1"
-              onClick={() => router.push(customer ? "/checkout" : "/")}
+              onClick={() => router.push(customer ? `/${slug}/checkout` : `/${slug}`)}
             >
               Finalizar pedido
             </Button>

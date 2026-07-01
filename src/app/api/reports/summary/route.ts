@@ -6,7 +6,7 @@ export async function GET() {
   const session = await requireAdmin();
   if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
-  const orders = listOrders().filter((o) => o.paymentStatus === "aprovado");
+  const orders = listOrders(session.storeId).filter((o) => o.paymentStatus === "aprovado");
 
   const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
   const orderCount = orders.length;

@@ -13,7 +13,9 @@ export interface CartLine {
 }
 
 interface CartState {
+  storeSlug: string | null;
   lines: CartLine[];
+  setStoreSlug: (slug: string) => void;
   addProduct: (product: Product, quantity?: number) => void;
   incrementLine: (productId: string) => void;
   decrementLine: (productId: string) => void;
@@ -23,10 +25,16 @@ interface CartState {
   totalItems: () => number;
 }
 
+// Um único carrinho por navegador, mas isolado por loja: ao entrar numa
+// loja diferente da última visitada, o carrinho anterior é descartado.
 export const useCart = create<CartState>()(
   persist(
     (set, get) => ({
+      storeSlug: null,
       lines: [],
+      setStoreSlug: (slug) => {
+        set((state) => (state.storeSlug === slug ? state : { storeSlug: slug, lines: [] }));
+      },
       addProduct: (product, quantity = 1) => {
         set((state) => {
           const existing = state.lines.find((l) => l.productId === product.id);

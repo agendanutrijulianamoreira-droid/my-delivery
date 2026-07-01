@@ -8,7 +8,7 @@ import { CartBar } from "@/components/customer/CartBar";
 import { useCustomerSession } from "@/lib/hooks/useCustomerSession";
 import type { Product } from "@/lib/types";
 
-export function Storefront({ products }: { products: Product[] }) {
+export function Storefront({ slug, products }: { slug: string; products: Product[] }) {
   const customer = useCustomerSession((s) => s.customer);
   const [hydrated, setHydrated] = useState(false);
 
@@ -19,7 +19,7 @@ export function Storefront({ products }: { products: Product[] }) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 pb-28">
       {!hydrated ? null : !customer ? (
-        <RegisterForm />
+        <RegisterForm slug={slug} />
       ) : (
         <div className="mb-6 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-emerald-800">
           <CheckCircle2 size={20} />
@@ -48,7 +48,7 @@ export function Storefront({ products }: { products: Product[] }) {
         )}
       </div>
 
-      <CartBar />
+      <CartBar slug={slug} />
     </div>
   );
 }

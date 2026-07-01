@@ -19,6 +19,6 @@ export async function POST(req: NextRequest) {
     stock: r.stock !== undefined && r.stock !== null && `${r.stock}`.trim() !== "" ? Number(r.stock) : undefined,
   }));
 
-  const result = bulkImportProducts(normalized);
+  const result = bulkImportProducts(session.storeId, normalized);
   return NextResponse.json(result);
 }

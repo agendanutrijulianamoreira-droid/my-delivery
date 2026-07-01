@@ -7,6 +7,6 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
-  const store = setStoreOpen(Boolean(body?.isOpen));
+  const store = setStoreOpen(session.storeId, Boolean(body?.isOpen));
   return NextResponse.json({ store });
 }

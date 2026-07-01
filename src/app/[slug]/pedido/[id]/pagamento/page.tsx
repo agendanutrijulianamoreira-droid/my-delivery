@@ -10,7 +10,7 @@ import type { ChargeResult } from "@/lib/integrations/payment";
 import type { Order } from "@/lib/types";
 
 export default function PagamentoPage() {
-  const { id } = useParams<{ id: string }>();
+  const { slug, id } = useParams<{ slug: string; id: string }>();
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
   const [charge, setCharge] = useState<ChargeResult | null>(null);
@@ -30,7 +30,7 @@ export default function PagamentoPage() {
       const data = await res.json();
       setOrder(data.order);
       if (data.order.paymentStatus === "aprovado") {
-        router.replace(`/pedido/${id}`);
+        router.replace(`/${slug}/pedido/${id}`);
       }
     }
 
@@ -40,7 +40,7 @@ export default function PagamentoPage() {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [id, router]);
+  }, [id, slug, router]);
 
   useEffect(() => {
     if (autoApproveTriggered.current) return;

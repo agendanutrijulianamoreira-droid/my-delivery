@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { useCustomerSession } from "@/lib/hooks/useCustomerSession";
 
-export function RegisterForm() {
+export function RegisterForm({ slug }: { slug: string }) {
   const setCustomer = useCustomerSession((s) => s.setCustomer);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
@@ -33,6 +33,7 @@ export function RegisterForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          slug,
           name: form.name,
           phone: form.phone,
           address: {
